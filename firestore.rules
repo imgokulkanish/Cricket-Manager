@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Shared kanishpersonalos project — these rules also cover Kanish Board
+    // and Shuttle Manager, so only touch the cricket* blocks below unless
+    // you mean to change those other apps too.
+    match /users/{userId}/kanish/data {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+    match /players/{playerId} {
+      allow read, write: if true;
+    }
+    match /sessions/{sessionId} {
+      allow read, write: if true;
+    }
+
+    // Cricket Manager — open read/write for now, no auth layer yet. Same
+    // tradeoff as Shuttle Manager: fine for a private group URL, add
+    // Firebase Auth before sharing this link more widely.
+    match /cricketPlayers/{playerId} {
+      allow read, write: if true;
+    }
+    match /cricketMatches/{matchId} {
+      allow read, write: if true;
+    }
+    // Tournament envelopes only (name, date, squad, status) — the matches
+    // themselves stay in cricketMatches above.
+    match /cricketTournaments/{tournamentId} {
+      allow read, write: if true;
+    }
+  }
+}
